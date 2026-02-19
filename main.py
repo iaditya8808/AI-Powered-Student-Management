@@ -14,13 +14,13 @@ app = FastAPI(
 
 @app.get("/")         # for fetch the data from the server
 def Home():
-    return{"message": "Welcome to the Student Management APi"}
+    return{"message": "Welcome to the Student Management API"}
 
 # Create Student (POST)
 @app.post("/students", response_model=Student)
-def create_student(student: Student):   # student = request body  (JSON)
-    students.append(student)
-    return student
+def create_student(std: Student):   # student = request body  (JSON)
+    students.append(std)
+    return std
 
 # GET  All Students
 @app.get("/students", response_model=List[Student])
@@ -82,23 +82,7 @@ def filter_students(course: Optional[str] = None):
         return{"message": "Please provide course query parameter"}
     
     filtered = [ s for s in students if s.course.lower() == course.lower()]
-    # API endpoint: /filter?course=ML
-    # filter_students(course = ML)
-    # s.course.lower() = "ML".lower()
-    # on first iteration, what is store in s?
-    # {JSON data of index= 0 student}
-    # LHS is being up from the students list : s.course
-    # RHS is coimg from query parameter
-    # eliminating case sensitivity
-    # filtered = [onlly those JSON data where course = ML]
     
-    # List Comprehension is used to create a list:
-    # [formula(loop_var) for loop_var in sequence ]
-    # [x*x for x in range(0,10,1)]
-    # [0,1,4,9,16,25,36,49,64,81]
-    # [x**3 for x in range(0,10,1)]
-    # [x for x in range(0,10,1)]
-    # students = list of dictionaries
 
     return {
         "count": len(filtered),
@@ -138,11 +122,17 @@ def analyze_feedback(feed: Feedback):  # validation: should be a string
         
     }
 # Smart Search
-@app.get("/search") # API endpoint
-def students(query: str): # query input - string
+@app.get("/smart_search") # API endpoint
+def samrt_search_students(query: str): # query input - string
     results = smart_search(students, query) # students is imported from database.py
     #datatype of results = List
     if not results:
-        raise HTTPException(status_code=404, detail="No matching students found")
+
+        raise HTTPException(
+            status_code=404, 
+            detail="No matching students found")
     
-    return {"count": len(results), "students": results} 
+    return {
+        "count": len(results), 
+        "students": results
+    } 
